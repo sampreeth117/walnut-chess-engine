@@ -1,0 +1,60 @@
+name: Build Portable Windows EXE
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      CARGO_TERM_COLOR: always
+      RUSTFLAGS: "-C target-feature=+crt-static"
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run engine tests
+        run: cargo test --release
+
+      - name: Build portable walnut-chess.exe
+        run: cargo build --release --bin walnut-chess
+
+      - name: Stage portable executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target/release/walnut-chess.exe dist/walnut-chess.exe
+          Copy-Item README.md dist/README.md
+
+      - name: Upload downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: walnut-chess-windows-x64
+          path: dist/
+          retention-days: 90
+
+      - name: Publish GitHub Release (on v* tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/walnut-chess.exe
+          name: Walnut Chess ${{ github.ref_name }} (Portable Windows)
+          body: |
+            Portable pure-Rust desktop build of Walnut Chess (single standalone `walnut-chess.exe`, statically linked CRT — no installer or extra DLLs required).
+
+            Game state and preferences save beside the executable in `walnut-chess-data.json`.
