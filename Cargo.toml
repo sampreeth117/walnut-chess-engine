@@ -1,0 +1,24 @@
+[package]
+name = "walnut-chess-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Portable pure-Rust chess studio and grandmaster-style bitboard analysis engine"
+authors = ["sampreeth117"]
+license = "MIT"
+
+[[bin]]
+name = "walnut-chess"
+path = "src/main.rs"
+
+[dependencies]
+eframe = "0.31"
+resvg = "0.45"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"

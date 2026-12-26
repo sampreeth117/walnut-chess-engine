@@ -1,0 +1,4 @@
+/target/
+walnut-chess-data.json
+*.pdb
+*.log
